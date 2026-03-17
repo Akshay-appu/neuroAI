@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>NeuroPlan AI Ultimate</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {background:#0f172a; color:white; font-family:Arial;}
+.card {background:#1e293b; padding:20px; margin:20px; border-radius:15px;}
+button {padding:10px; margin:5px;}
+</style>
+</head>
+<body>
+
+<h1>NeuroPlan AI Ultimate Dashboard</h1>
+
+<div class="card">
+<h3>📊 Study Chart</h3>
+<canvas id="chart"></canvas>
+</div>
+
+<div class="card">
+<h3>🔔 Smart Notification</h3>
+<button onclick="notify()">Check Reminder</button>
+<p id="note"></p>
+</div>
+
+<div class="card">
+<h3>🎤 Voice Assistant</h3>
+<button onclick="startVoice()">Start Voice</button>
+<p id="voiceText"></p>
+</div>
+
+<script>
+// Chart
+new Chart(document.getElementById('chart'), {
+type:'bar',
+data:{
+labels:['Mon','Tue','Wed','Thu','Fri'],
+datasets:[{label:'Hours', data:[2,4,3,5,6]}]
+}
+});
+
+// Notification
+async function notify(){
+let res = await fetch("http://127.0.0.1:5000/notify",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({hour:7})
+});
+let data = await res.json();
+document.getElementById("note").innerText = data.message;
+}
+
+// Voice Assistant
+function startVoice(){
+const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.onresult = function(event){
+document.getElementById("voiceText").innerText = event.results[0][0].transcript;
+};
+recognition.start();
+}
+</script>
+
+</body>
+</html>
